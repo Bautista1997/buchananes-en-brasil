@@ -1,0 +1,32 @@
+name: Actualizar cotizaciones PIX
+
+on:
+  schedule:
+    # 12:00 y 00:00 UTC = 9:00 y 21:00 en Argentina
+    - cron: "0 0,12 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Leer ComparaPix y actualizar cotizaciones.json
+        run: node scripts/actualizar-cotizaciones.mjs
+      - name: Guardar cambios
+        run: |
+          if git diff --quiet -- cotizaciones.json; then
+            echo "Sin cambios"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cotizaciones.json
+          git commit -m "Cotizaciones PIX actualizadas"
+          git push
