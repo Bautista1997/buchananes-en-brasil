@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a4d5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Buchananes">
+<meta name="description" content="Nuestra app del viaje a Maragogi: cambio PIX, mapa, paseos, playa y pesca.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Buchananes en Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Layout: hero con ola → pestañas sticky → un panel por pestaña, columna de 1100px */
+:root{
+  --sea:#0b7f8c; --sea-deep:#0a4d5c; --lagoon:#7fd6cf; --sand:#f7ecd6; --sand-2:#efdcb6;
+  --coral:#ef6a4c; --sun:#f6b93b; --ink:#123540; --muted:#4f6c73; --card:#fffaf0; --line:#e2d3b2;
+  --bg:#fdf6e8; --good:#1f8a5b; --warn:#c77a12;
+  /* mapa estilo calle */
+  --m-land:#f4f1ea; --m-water:#9fd3ef; --m-road:#ffffff; --m-case:#d5d0c6; --m-main:#fbd56b; --m-main-case:#e2b33c; --m-track:#c9b99a; --m-label:#3d4b52; --m-halo:#ffffff;
+  --f-display:"Shrikhand","Georgia",serif; --f-body:"Outfit",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --sea:#3fc1c9; --sea-deep:#0c2f3a; --lagoon:#2a8f93; --sand:#1b2a30; --sand-2:#22363d;
+  --coral:#ff8a6b; --sun:#ffc85a; --ink:#eaf4f1; --muted:#9dbcc0; --card:#17262c; --line:#2d454c;
+  --bg:#0f1d22; --good:#5fd39c; --warn:#f0b24a;
+  --m-land:#1c2629; --m-water:#0e4560; --m-road:#566a71; --m-case:#121a1c; --m-main:#b08a32; --m-main-case:#6a531c; --m-track:#5d5640; --m-label:#e2ecee; --m-halo:#1c2629; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sea:#3fc1c9; --sea-deep:#0c2f3a; --lagoon:#2a8f93; --sand:#1b2a30; --sand-2:#22363d;
+  --coral:#ff8a6b; --sun:#ffc85a; --ink:#eaf4f1; --muted:#9dbcc0; --card:#17262c; --line:#2d454c;
+  --bg:#0f1d22; --good:#5fd39c; --warn:#f0b24a;
+  --m-land:#1c2629; --m-water:#0e4560; --m-road:#566a71; --m-case:#121a1c; --m-main:#b08a32; --m-main-case:#6a531c; --m-track:#5d5640; --m-label:#e2ecee; --m-halo:#1c2629; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:1100;background:var(--sea-deep)}
+a{color:var(--sea)}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{background:linear-gradient(170deg,var(--sea-deep) 0%,var(--sea) 70%,var(--lagoon) 100%);color:#fff;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);position:relative;overflow:hidden}
+.hero .wrap{padding-block:0 3.6rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-end;justify-content:space-between;position:relative;z-index:1}
+.hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2.3rem,7vw,4.4rem);line-height:1;margin:0;text-wrap:balance;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.hero h1 span{color:var(--sun)}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:600;opacity:.85;margin:0 0 .5rem}
+.trip{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.3rem .8rem;font-size:.9rem}
+.count{text-align:right}
+.count b{font-family:var(--f-display);font-weight:400;font-size:clamp(3rem,9vw,5rem);line-height:1;color:var(--sun);display:block}
+.count small{font-size:.95rem;opacity:.9}
+.install{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.9rem}
+.ibtn{border:0;border-radius:999px;background:var(--sun);color:#123540;font:700 .95rem var(--f-body);padding:.5rem 1rem;cursor:pointer}
+.ibtn[hidden]{display:none}
+.sunball{position:absolute;right:8%;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 45%,transparent 70%);opacity:.35}
+.wave{position:absolute;left:0;right:0;bottom:-1px;height:48px;width:100%}
+.wave path{fill:var(--bg)}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:1050;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:.4rem;overflow-x:auto;padding-block:.6rem;scrollbar-width:none}
+nav.tabs button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 .95rem var(--f-body);border-radius:999px;padding:.45rem 1rem;cursor:pointer;display:flex;gap:.4rem;align-items:center}
+nav.tabs button[aria-selected="true"]{background:var(--sea);border-color:var(--sea);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main .wrap{padding-block:1.6rem 4rem}
+section.panel{display:flex;flex-direction:column;gap:1.4rem}
+h2{font-family:var(--f-display);font-weight:400;font-size:clamp(1.7rem,4vw,2.3rem);margin:0;color:var(--sea);text-wrap:balance}
+h3{margin:0;font-size:1.1rem}
+.lead{color:var(--muted);max-width:68ch;margin:.3rem 0 0}
+.note{font-size:.85rem;color:var(--muted)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.2rem}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.best{background:color-mix(in srgb,var(--lagoon) 28%,transparent)}
+.chip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:.12rem .55rem;letter-spacing:.03em;white-space:nowrap}
+.chip.good{background:var(--good);color:#fff}
+.chip.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.chip.soft{background:var(--sand-2);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}
+.mine{background:linear-gradient(135deg,var(--sea-deep),var(--sea));color:#fff;border-radius:22px;padding:1.2rem 1.3rem;display:flex;flex-direction:column;gap:1rem}
+.mine .note{color:rgba(255,255,255,.8)}
+.mine-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.mine-top label{font-weight:700;font-size:1.05rem}
+.mine select{font:600 1rem var(--f-body);padding:.45rem .8rem;border-radius:12px;border:0;background:#fff;color:#123540;min-width:12rem}
+.conv{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.flbl{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;opacity:.85}
+.inp{display:flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);border-radius:14px;padding:.3rem .7rem}
+.inp span{font:600 1.4rem var(--f-mono)}
+.inp input{font:600 1.8rem var(--f-mono);width:8rem;background:transparent;border:0;color:#fff;padding:0}
+.arrow{font-size:1.8rem;opacity:.7;padding-bottom:.3rem}
+#ars{font-size:clamp(1.9rem,6vw,2.6rem);color:var(--sun);line-height:1.1}
+.upd{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.7rem 1rem}
+.updinfo{display:flex;flex-direction:column;min-width:0;flex:1 1 220px}
+.updst{font-weight:600;font-size:.92rem}
+.updopt{font-size:.85rem;color:var(--muted);display:flex;gap:.4rem;align-items:center;cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:wait}
+.mine-row{background:color-mix(in srgb,var(--sun) 18%,transparent)}
+.calcres{display:flex;flex-direction:column;gap:.3rem;min-width:0;margin-top:.8rem;max-height:320px;overflow:auto}
+.calcres div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px dashed var(--line);padding:.2rem 0}
+.state{padding:1rem;color:var(--muted)}
+
+/* ===== Leaflet (subset inline de leaflet 1.9.4) ===== */
+.leaflet-pane,.leaflet-marker-icon,.leaflet-pane>canvas,.leaflet-pane>svg,.leaflet-zoom-box{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;outline-offset:1px;font-family:var(--f-body)}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{touch-action:none}
+.leaflet-marker-icon{display:block;user-select:none}
+.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}
+.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}
+.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
+.leaflet-right .leaflet-control{float:right}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:6px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:10px}
+.leaflet-zoom-animated{transform-origin:0 0}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
+.leaflet-interactive{cursor:pointer}
+.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
+.leaflet-marker-icon.leaflet-interactive{pointer-events:auto}
+.leaflet-bar{border-radius:10px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.leaflet-bar a{background:var(--card);color:var(--ink);width:36px;height:36px;line-height:36px;display:block;text-align:center;text-decoration:none;font:700 20px var(--f-body);border-bottom:1px solid var(--line)}
+.leaflet-bar a:last-child{border-bottom:0}
+.leaflet-bar a.leaflet-disabled{opacity:.4;cursor:default}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--muted);font-size:10px;padding:0 6px;margin:0!important;border-radius:6px 0 0 0}
+.leaflet-control-attribution a{color:var(--muted)}
+.leaflet-control-scale-line{border:2px solid var(--muted);border-top:none;color:var(--ink);font-size:10px;padding:0 5px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.leaflet-tooltip{position:absolute;white-space:nowrap;pointer-events:none;user-select:none}
+.slbl{font:600 11px var(--f-body);color:var(--m-label);text-shadow:0 0 3px var(--m-halo),0 0 3px var(--m-halo),0 0 2px var(--m-halo);background:none;border:0;box-shadow:none;padding:0}
+.plbl{font:700 11.5px var(--f-body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1px 6px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+
+/* mapa */
+.maptools{display:flex;flex-wrap:wrap;gap:.4rem}
+.fchip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.3rem .75rem;font:500 .88rem var(--f-body);cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fchip small{opacity:.7;margin-left:.2rem}
+.maplayout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1rem}
+@media (max-width:860px){.maplayout{grid-template-columns:1fr}}
+#map{height:min(72vh,640px);min-height:420px;border-radius:22px;border:1px solid var(--line);background:var(--m-land);max-width:100%}
+.jump{display:flex;flex-wrap:wrap;gap:.4rem}
+.jump button{border:0;background:var(--sand-2);color:var(--ink);border-radius:10px;padding:.3rem .7rem;font:500 .85rem var(--f-body);cursor:pointer}
+.mk{position:relative;width:34px;height:42px}
+.mk .b{position:absolute;left:3px;top:0;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.mk .i{position:absolute;left:0;top:1px;width:34px;text-align:center;font-size:15px;line-height:26px}
+.mk.sel .b{background:var(--ink)!important;transform:rotate(-45deg) scale(1.2)}
+.mk.approx .b{border-style:dashed}
+.mk.casa .b{width:34px;height:34px;left:0;top:-4px}
+.mk.casa .i{font-size:19px;line-height:28px}
+.side{display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.detail{background:var(--card);border:1.5px solid var(--sea);border-radius:18px;padding:1rem 1.1rem}
+.detail h3{font-size:1.25rem}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.btn{display:inline-flex;align-items:center;gap:.35rem;border-radius:12px;padding:.45rem .85rem;font:600 .9rem var(--f-body);text-decoration:none;border:1.5px solid var(--sea);color:var(--sea);background:transparent;cursor:pointer}
+.btn.solid{background:var(--sea);color:#fff}
+.search{width:100%;padding:.5rem .8rem;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 .95rem var(--f-body)}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem;max-height:430px;overflow:auto}
+.plist button,.plist a{width:100%;text-align:left;display:flex;gap:.7rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.5rem .75rem;color:var(--ink);font:500 .95rem var(--f-body);cursor:pointer;text-decoration:none}
+.plist button[aria-current="true"]{border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+.plist .ic{font-size:1.25rem;width:1.8rem;text-align:center;flex:0 0 auto}
+.plist small{display:block;color:var(--muted);font-size:.8rem}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.8rem;color:var(--muted)}
+/* tarjetas */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:1rem}
+.act{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.act .top{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start}
+.act .ico{font-size:1.8rem;line-height:1}
+.price{font-family:var(--f-mono);font-weight:500;font-size:1.2rem;color:var(--coral);text-align:right}
+.price small{font-family:var(--f-body);font-size:.8rem;color:var(--muted);display:block}
+.act p{margin:0;color:var(--muted);font-size:.93rem}
+.act .meta{display:flex;flex-wrap:wrap;gap:.35rem}
+.act a.src{font-size:.8rem;margin-top:auto}
+.tip{border-left:4px solid var(--sun);background:color-mix(in srgb,var(--sun) 12%,transparent);border-radius:0 14px 14px 0;padding:.8rem 1rem}
+.tip p{margin:.2rem 0 0}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding-bottom:2rem}
+@media (prefers-reduced-motion:no-preference){.sunball{animation:pulse 6s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.08)}}}
+</style>
+
+</head>
+<body>
+<header class="hero">
+  <div class="sunball" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Maragogi · Alagoas · Costa dos Corais</p>
+      <h1>Buchananes<br>en <span>Brasil</span></h1>
+      <div class="trip">
+        <span class="pill">🏠 Casa Maragogi com 5 quartos</span>
+        <span class="pill">📅 3 → 12 de enero · 9 noches</span>
+      </div>
+      <div class="install" id="install" hidden><button class="ibtn" id="ibtn" type="button">📲 Instalar la app</button><span id="itip"></span></div>
+    </div>
+    <div class="count" aria-live="polite"><b id="days">—</b><small id="dayslbl">días para la playa</small></div>
+  </div>
+  <svg class="wave" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C150 0 300 50 450 26 S750 0 900 24 S1100 46 1200 20 V48 H0Z"/></svg>
+</header>
+
+<nav class="tabs" aria-label="Secciones">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="cambio" aria-selected="true">💸 Cambio PIX</button>
+    <button role="tab" data-tab="mapa" aria-selected="false">🗺️ Mapa</button>
+    <button role="tab" data-tab="turismo" aria-selected="false">🚤 Turismo</button>
+    <button role="tab" data-tab="cercanias" aria-selected="false">🧭 Cercanías</button>
+    <button role="tab" data-tab="playa" aria-selected="false">⛱️ Playa</button>
+    <button role="tab" data-tab="pesca" aria-selected="false">🎣 Pesca</button>
+  </div>
+</nav>
+
+<main><div class="wrap">
+
+<!-- CAMBIO -->
+<section class="panel" id="p-cambio" role="tabpanel">
+  <div>
+    <h2>¿Con qué app conviene pagar PIX?</h2>
+    <p class="lead">Cuántos pesos argentinos te cobra cada billetera por cada real (R$1) al pagar con QR PIX. Ordenado de más barata a más cara.</p>
+  </div>
+  <div class="mine" id="mine">
+    <div class="mine-top">
+      <label for="myapp">Mi app para pagar</label>
+      <select id="myapp"><option value="">Elegí tu app…</option></select>
+      <span class="note">Se guarda en este dispositivo.</span>
+    </div>
+    <div class="conv">
+      <div class="field"><span class="flbl">Pagás en Brasil</span><div class="inp"><span>R$</span><input id="brl" type="number" inputmode="decimal" min="0" step="1" value="100" aria-label="Monto en reales"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="field"><span class="flbl" id="arslbl">Te debitan</span><b id="ars" class="num">—</b></div>
+    </div>
+    <p class="note" id="mineinfo"></p>
+  </div>
+  <div class="upd">
+    <button class="btn solid" id="refresh" type="button">🔄 Actualizar ahora</button>
+    <div class="updinfo"><span id="fxstatus" class="updst">—</span><span class="note" id="fxwhen"></span></div>
+    <label class="updopt"><input type="checkbox" id="usedata"> Actualizar solo también con datos móviles</label>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>App</th><th>ARS por R$1</th><th>R$100 te salen</th><th>vs. la mejor</th><th>Actualizado</th></tr></thead>
+      <tbody id="fxbody"><tr><td colspan="5" class="state">Todavía no se bajaron cotizaciones. Tocá “Actualizar ahora” con internet.</td></tr></tbody>
+    </table>
+  </div>
+  <div class="grid2">
+    <div class="box">
+      <strong id="calctitle">Lo mismo en cada app</strong>
+      <div class="calcres" id="calcres"></div>
+    </div>
+    <div class="tip">
+      <strong>Antes de confirmar cada pago</strong>
+      <p>La app te muestra la cotización final en la pantalla de confirmación del PIX. Las tasas cambian durante el día, así que mirala ahí. Para montos grandes comparalo también con la tarjeta de crédito (dólar tarjeta).</p>
+    </div>
+  </div>
+  <p class="note">Fuente: <a href="https://comparapix.ar/cotizacion/real/" target="_blank" rel="noopener">ComparaPix</a>. Del 3 al 12 de enero las cotizaciones se renuevan cada 12 horas (9 y 21 h). Tu celular baja lo nuevo solo cuando pasaron 12 horas y hay Wi-Fi, o cuando tocás “Actualizar ahora”.</p>
+</section>
+
+<!-- MAPA -->
+<section class="panel" id="p-mapa" role="tabpanel" hidden>
+  <div>
+    <h2>Maragogi, calle por calle</h2>
+    <p class="lead">Calles reales de Maragogi con restaurantes, pizzerías, heladerías, súper, farmacias y cajeros. Tocá un punto para ver la dirección, la carta (si tiene) y cómo llegar desde la casa.</p>
+  </div>
+  <div class="maptools" id="filters" role="group" aria-label="Filtrar por tipo"></div>
+  <div class="maplayout">
+    <div style="display:flex;flex-direction:column;gap:.6rem;min-width:0">
+      <div class="jump" aria-label="Ir a zona">
+        <button data-jump="casa">🏠 La casa</button>
+        <button data-jump="centro">Centro</button>
+        <button data-jump="norte">Burgalhau / Antunes</button>
+        <button data-jump="sur">São Bento / Barra Grande</button>
+        <button data-jump="todo">Toda la costa</button>
+      </div>
+      <div id="map" role="application" aria-label="Mapa de calles de Maragogi"></div>
+      <div class="legend"><span>Pin con borde punteado = ubicación aproximada</span><span>Acercá para ver los nombres de las calles</span></div>
+    </div>
+    <div class="side">
+      <div class="detail" id="detail"><p class="note">Cargando mapa…</p></div>
+      <input class="search" id="q" type="search" placeholder="Buscar lugar (ej. pizza, Odoiá, farmacia)" aria-label="Buscar lugar">
+      <ul class="plist" id="plist"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- TURISMO -->
+<section class="panel" id="p-turismo" role="tabpanel" hidden>
+  <div>
+    <h2>Qué hacer en Maragogi</h2>
+    <p class="lead">Paseos del pueblo con precios de referencia en reales. Los paseos a las piscinas naturales dependen de la marea baja: hay una sola salida por día y el horario cambia todos los días.</p>
+  </div>
+  <div class="cards" id="tourcards"></div>
+  <div class="tip"><strong>Marea</strong><p>Antes de reservar las piscinas naturales mirá la tabla de mareas del día: <a href="https://tabuademares.com/br/alagoas/maragogi" target="_blank" rel="noopener">tabuademares.com · Maragogi</a>. Ideal: marea de 0,3 m o menos.</p></div>
+</section>
+
+<!-- CERCANIAS -->
+<section class="panel" id="p-cercanias" role="tabpanel" hidden>
+  <div>
+    <h2>Cercanías: salidas de un día</h2>
+    <p class="lead">Planes más grandes en los pueblos y playas de alrededor, para un día entero fuera de Maragogi. Distancias aproximadas desde la casa.</p>
+  </div>
+  <div class="cards" id="nearcards"></div>
+  <div class="tip"><strong>Lo que no hay en la zona</strong><p>No encontramos parques de diversiones cerca: Mirabilândia, en Olinda, cerró en febrero de 2025. Tampoco aparecieron operadores de parapente en el litoral de Alagoas o Pernambuco. Para adrenalina, la opción más cercana es el vuelo en helicóptero.</p></div>
+</section>
+
+<!-- PLAYA -->
+<section class="panel" id="p-playa" role="tabpanel" hidden>
+  <div>
+    <h2>Servicios de playa</h2>
+    <p class="lead">Lo que se alquila en la arena y cuánto sale aproximadamente.</p>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Servicio</th><th>Precio aprox.</th><th>Detalle</th></tr></thead>
+    <tbody id="beachbody"></tbody>
+  </table></div>
+  <div class="tip"><strong>Sombrilla y reposeras</strong><p>En Maragogi lo habitual es sentarse en un restaurante “pé na areia”: te dan sombrilla y sillas y te descuentan del consumo (consumo mínimo). Preguntá el mínimo antes de sentarte.</p></div>
+</section>
+
+<!-- PESCA -->
+<section class="panel" id="p-pesca" role="tabpanel" hidden>
+  <div>
+    <h2>Pesca en el mar</h2>
+    <p class="lead">En Maragogi no aparecen empresas de pesca deportiva con precio publicado. La salida se arma con pescadores locales. Estas son las opciones.</p>
+  </div>
+  <div class="cards" id="fishcards"></div>
+  <div class="tip"><strong>Reglas de la zona</strong><p>Maragogi está dentro del área protegida APA Costa dos Corais. En las piscinas naturales no se puede pescar. Pedile al pescador que salga a mar abierto y que conozca las zonas permitidas.</p></div>
+</section>
+
+</div></main>
+<footer><div class="wrap">Precios de referencia relevados el 29/11/2026 · confirmá con cada operador antes de pagar · Calles: © colaboradores de OpenStreetMap.</div></footer>
+
+<script src="leaflet.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=2)=>n.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* cuenta regresiva */
+(function(){
+  const start=new Date(2027,0,3), end=new Date(2027,0,12,23,59), now=new Date();
+  const d=Math.ceil((start-now)/864e5);
+  if(d>0){$("#days").textContent=d;$("#dayslbl").textContent=d===1?"día para la playa":"días para la playa";}
+  else if(now<=end){$("#days").textContent="¡Ya!";$("#dayslbl").textContent="estamos en Maragogi";}
+  else{$("#days").textContent="🌴";$("#dayslbl").textContent="viaje terminado";}
+})();
+
+/* pestañas con hash */
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+let onShow={};
+function show(name){
+  if(!tabs.some(t=>t.dataset.tab===name))name="cambio";
+  tabs.forEach(t=>t.setAttribute("aria-selected",String(t.dataset.tab===name)));
+  document.querySelectorAll("section.panel").forEach(p=>p.hidden=p.id!=="p-"+name);
+  if(onShow[name])onShow[name]();
+}
+tabs.forEach(t=>t.addEventListener("click",()=>{show(t.dataset.tab);try{history.replaceState(null,"","#"+t.dataset.tab)}catch(e){}}));
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
+/* ===== CAMBIO (db: colección "cotizaciones") ===== */
+let rates=[];
+function renderFx(msg){
+  const body=$("#fxbody");
+  if(msg){body.innerHTML='<tr><td colspan="5" class="state">'+esc(msg)+'</td></tr>';renderCalc();return;}
+  const ok=rates.filter(r=>typeof r.ars_por_brl==="number").sort((a,b)=>a.ars_por_brl-b.ars_por_brl);
+  const nd=rates.filter(r=>typeof r.ars_por_brl!=="number");
+  if(!ok.length&&!nd.length){renderFx("Todavía no hay cotizaciones cargadas.");return;}
+  const best=ok.length?ok[0].ars_por_brl:null, now=new Date();
+  const stamps=rates.map(r=>r.actualizado_en||r.actualizado).filter(Boolean).sort();
+  $("#fxwhen").textContent=stamps.length?"Cotización de ComparaPix del "+fmtStamp(stamps[stamps.length-1]):"";
+  body.innerHTML=ok.concat(nd).map((r,i)=>{
+    const has=typeof r.ars_por_brl==="number";
+    const st=r.actualizado_en||r.actualizado;let age="";
+    if(st){const dd=Math.floor((now-new Date(st.length<=10?st+"T12:00:00":st))/864e5);age=dd>=2?' <span class="chip warn">hace '+dd+' días</span>':"";}
+    const diff=has&&best?(r.ars_por_brl-best)*100:null;
+    const mine=r.app===myApp;
+    return '<tr class="'+(mine?"mine-row":has&&i===0?"best":"")+'"><td><strong>'+esc(r.app)+'</strong>'+(has&&i===0?' <span class="chip good">Mejor</span>':"")+(mine?' <span class="chip soft">Tu app</span>':"")+(r.nota?'<br><span class="note">'+esc(r.nota)+'</span>':"")+'</td>'+
+      '<td class="num">'+(has?"$ "+fmt(r.ars_por_brl):'<span class="chip soft">sin dato</span>')+'</td>'+
+      '<td class="num">'+(has?"$ "+fmt(r.ars_por_brl*100,0):"—")+'</td>'+
+      '<td class="num">'+(diff==null?"—":diff<0.5?"—":"+$ "+fmt(diff,0)+" c/R$100")+'</td>'+
+      '<td class="num">'+esc(st?fmtStamp(st):"—")+age+'</td></tr>';
+  }).join("");
+  renderMine();renderCalc();
+}
+function fmtStamp(s){const d=new Date(s.length<=10?s+"T12:00:00":s);if(isNaN(d))return s;const p=n=>String(n).padStart(2,"0");return p(d.getDate())+"/"+p(d.getMonth()+1)+(s.length>10?" "+p(d.getHours())+":"+p(d.getMinutes())+" h":"");}
+let myApp="";
+try{myApp=localStorage.getItem("miApp")||"";}catch(e){}
+function renderMine(){
+  const sel=$("#myapp"),apps=rates.map(r=>r.app).filter(Boolean).sort((a,b)=>a.localeCompare(b,"es"));
+  const cur=sel.value||myApp;
+  sel.innerHTML='<option value="">Elegí tu app…</option>'+apps.map(a=>'<option'+(a===cur?" selected":"")+'>'+esc(a)+'</option>').join("");
+}
+$("#myapp").addEventListener("change",e=>{myApp=e.target.value;try{localStorage.setItem("miApp",myApp);}catch(err){}renderFx();});
+function renderCalc(){
+  const v=parseFloat($("#brl").value)||0, box=$("#calcres");
+  const ok=rates.filter(r=>typeof r.ars_por_brl==="number").sort((a,b)=>a.ars_por_brl-b.ars_por_brl);
+  const mine=rates.find(r=>r.app===myApp);
+  $("#arslbl").textContent=myApp?"Te debita "+myApp:"Te debitan";
+  if(!myApp){$("#ars").textContent="—";$("#mineinfo").textContent="Elegí tu app arriba y vas a ver directo cuánto te cobra en pesos.";}
+  else if(!mine||typeof mine.ars_por_brl!=="number"){$("#ars").textContent="Sin dato";$("#mineinfo").textContent=myApp+" no publica su cotización: mirala en la app antes de pagar.";}
+  else{
+    $("#ars").textContent="$ "+fmt(v*mine.ars_por_brl,0);
+    const best=ok[0],save=v*(mine.ars_por_brl-best.ars_por_brl);
+    $("#mineinfo").textContent="Cotización "+myApp+": $ "+fmt(mine.ars_por_brl)+" por real."+(best.app!==myApp&&save>=1?" Con "+best.app+" pagarías $ "+fmt(save,0)+" menos.":" Es la más barata ahora.");
+  }
+  $("#calctitle").textContent="R$ "+fmt(v,0)+" en cada app";
+  if(!ok.length){box.innerHTML='<span class="note">El cálculo aparece cuando hay cotizaciones.</span>';return;}
+  const list=ok.slice().sort((a,b)=>(b.app===myApp)-(a.app===myApp));
+  box.innerHTML=list.map(r=>'<div><span>'+esc(r.app)+(r.app===myApp?" · tu app":"")+'</span><span class="num">$ '+fmt(v*r.ars_por_brl,0)+'</span></div>').join("");
+}
+$("#brl").addEventListener("input",renderCalc);
+/* Cotizaciones guardadas en el dispositivo: se muestran al instante y se actualizan
+   solas cada 12 h (solo con Wi-Fi, salvo que se permitan datos) o con el botón. */
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+const TWELVE=12*3600e3;
+let saved=null;try{saved=JSON.parse(LS("cotiz")||"null");}catch(e){}
+let busy=false;
+$("#usedata").checked=LS("usarDatos")==="1";
+$("#usedata").addEventListener("change",e=>{LS("usarDatos",e.target.checked?"1":"0");autoCheck();});
+function ago(t){const m=Math.round((Date.now()-t)/6e4);if(m<1)return"recién";if(m<60)return"hace "+m+" min";const h=Math.round(m/60);if(h<48)return"hace "+h+" h";return"hace "+Math.round(h/24)+" días";}
+function status(msg){$("#fxstatus").textContent=msg||(saved?"Guardado en este celular "+ago(saved.t):"Sin cotizaciones guardadas todavía");}
+function netKind(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;if(!c)return"?";if(c.saveData)return"ahorro";if(c.type==="wifi"||c.type==="ethernet")return"wifi";if(c.type==="cellular")return"datos";return"?";}
+async function refresh(manual){
+  if(busy)return;
+  if(!navigator.onLine){status((saved?"Sin internet · mostrando lo guardado "+ago(saved.t):"Sin internet"));return;}
+  busy=true;$("#refresh").disabled=true;status("Actualizando…");
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+    const resp=await fetch("cotizaciones.json?t="+Date.now(),{cache:"no-store",signal:ctl.signal});clearTimeout(to);
+    if(!resp.ok)throw new Error("http "+resp.status);
+    const j=await resp.json();
+    rates=Array.isArray(j.cotizaciones)?j.cotizaciones:[];
+    saved={t:Date.now(),rates};LS("cotiz",JSON.stringify(saved));
+    renderFx();status();
+  }catch(e){status(saved?"No se pudo actualizar · mostrando lo guardado "+ago(saved.t):"No se pudo actualizar. Probá de nuevo con internet.");if(!saved)renderFx("No se pudieron cargar las cotizaciones.");}
+  finally{busy=false;$("#refresh").disabled=false;}
+}
+function autoCheck(){
+  if(saved&&Date.now()-saved.t<TWELVE){status();return;}
+  const k=netKind();
+  if((k==="datos"||k==="ahorro")&&!$("#usedata").checked){status((saved?"Guardado "+ago(saved.t)+" · ":"")+"esperando Wi-Fi para actualizar");return;}
+  refresh(false);
+}
+$("#refresh").addEventListener("click",()=>refresh(true));
+if(saved&&Array.isArray(saved.rates)){rates=saved.rates;renderFx();}
+status();
+autoCheck();
+window.addEventListener("online",autoCheck);
+try{const c=navigator.connection;if(c&&c.addEventListener)c.addEventListener("change",autoCheck);}catch(e){}
+setInterval(autoCheck,30*6e4);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoCheck();});
+
+/* ===== MAPA ===== */
+const HOUSE=[-9.015267,-35.222767];
+const TYPES={
+  casa:{ic:"🏠",n:"La casa",col:"#ef6a4c",g:"x"},
+  mariscos:{ic:"🦐",n:"Mariscos",col:"#f0866a",g:"c"},
+  playa:{ic:"🏖️",n:"Pé na areia",col:"#2fa9b6",g:"c"},
+  pizza:{ic:"🍕",n:"Pizzerías",col:"#f2a922",g:"c"},
+  sushi:{ic:"🍣",n:"Sushi",col:"#e0708f",g:"c"},
+  resto:{ic:"🍽️",n:"Restaurantes",col:"#c9774a",g:"c"},
+  rapida:{ic:"🍔",n:"Hamburguesas y rápida",col:"#b9852e",g:"c"},
+  helado:{ic:"🍦",n:"Heladerías",col:"#d989c9",g:"c"},
+  cafe:{ic:"☕",n:"Café y panadería",col:"#8f6b4e",g:"c"},
+  bar:{ic:"🍹",n:"Bares",col:"#9b74d1",g:"c"},
+  super:{ic:"🛒",n:"Súper",col:"#4f9d69",g:"s"},
+  farmacia:{ic:"💊",n:"Farmacias",col:"#3a9f9a",g:"s"},
+  plata:{ic:"🏧",n:"Cajeros y bancos",col:"#5d7fb8",g:"s"},
+  nafta:{ic:"⛽",n:"Estaciones",col:"#7b8794",g:"s"},
+  salud:{ic:"🏥",n:"Salud",col:"#d9534f",g:"s"},
+  paseo:{ic:"📸",n:"Playas y paseos",col:"#3e9b5a",g:"p"}
+};
+// lugares investigados (se suman a los de OpenStreetMap)
+const RP={467:[-9.01706,-35.22314],700:[-9.01648,-35.22288],814:[-9.0162,-35.22275],900:[-9.01599,-35.22265],956:[-9.01585,-35.22258],961:[-9.01584,-35.22258]};
+const CUR=[
+  {id:"casa",t:"casa",n:"Nuestra casa",addr:"Rua Luiz Holanda Cavalcante · CEP 57955-000",info:"Check-in dom 3/1 de 15 a 18 h · Check-out mar 12/1 de 8 a 11 h",tel:"+55 16 99765 3579",ll:HOUSE},
+  {t:"mariscos",n:"Odoiá",addr:"Av. Sen. Rui Palmeira, 956 · Centro",info:"Frente al mar, peixes y frutos do mar. De los más recomendados.",ll:RP[956],approx:1},
+  {t:"mariscos",n:"Comedoria Marítima",addr:"Av. Sen. Rui Palmeira · Centro",info:"Peixes y frutos do mar en el centro.",ll:RP[900],approx:1},
+  {t:"sushi",n:"Kaiun Sushi & Wine",addr:"Av. Sen. Rui Palmeira, 961 · Centro",info:"Sushi y vinos.",ll:[RP[961][0]+0.00008,RP[961][1]-0.0001],approx:1},
+  {t:"pizza",n:"Pizzaria Regina",addr:"Av. Sen. Rui Palmeira, 700 · Centro",info:"Pizzas, pastas, carnes y postres. Carta extensa.",ll:RP[700],approx:1},
+  {t:"resto",n:"Sabor de Maragogi",addr:"Av. Sen. Rui Palmeira, 814 · Centro",info:"Comida regional. 4,3★ (≈4.400 reseñas).",ll:RP[814],approx:1},
+  {t:"pizza",n:"Pizzaria e Restaurante Espetos",addr:"Av. Sen. Rui Palmeira · Centro",info:"Pizzas y espetos (brochetas). Tel. (82) 99322-9747.",ll:[-9.0156,-35.2224],approx:1},
+  {t:"pizza",n:"Rei da Pizza Maragogi",addr:"R. José Carvalho Raposo, 10",info:"Pizzería. Tel. (82) 99328-6367.",ll:[-9.00744,-35.21796],approx:1},
+  {t:"pizza",n:"Marcos Pizzaria",addr:"Rua da Pista (AL-101) · São Bento",info:"Pizzería sobre la ruta en São Bento.",ll:[-9.05298,-35.24197],approx:1},
+  {t:"pizza",n:"Dona Maragô",addr:"R. de Dentro, 22 · Barra Grande",info:"Bistró de pizzas y crepes. 4,7★ (≈3.000 reseñas). Lun a dom, 17 a 22 h.",menu:"https://cardapio.menu/restaurants/maragogi/dona-marago",near:"Barra Grande",approx:1},
+  {t:"playa",n:"Taocas",addr:"Orla de Maragogi",info:"Pé na areia con mariscos, pescado y carnes. 3,7★ (≈6.500 reseñas).",menu:"https://cardapio.menu/restaurants/maragogi/taocas-maragogi",coast:-9.0195,approx:1},
+  {t:"playa",n:"Restaurante Burgalhau",addr:"Praia de Burgalhau",info:"Mariscos con barracas en la arena. Reseñas mixtas en comida y demora.",coast:-9.0015,approx:1},
+  {t:"paseo",n:"Ponta de Mangue",addr:"Norte, camino a Peroba",info:"Playa tranquila, parada del paseo en buggy.",coast:-8.943,approx:1}
+];
+// pizzerías sin dirección ubicable en el mapa
+const NOPIN=[
+  {t:"pizza",n:"Pizzaria Forno a Lenha",addr:"Rua Francisco Holanda, 02"},
+  {t:"pizza",n:"Pizzaria de Boa",addr:"Rua Melchíades Lindoso, 88 · Centro · (82) 98829-3310"},
+  {t:"pizza",n:"Pizzaria Maragogi",addr:"Av. Fernando Paes de Oliveira · Centro"}
+];
+const INFO={ // datos extra para lugares de OpenStreetMap
+  "Delícias do Mar":{t:"mariscos",addr:"Av. Sen. Rui Palmeira, 1586 · Centro",info:"Restaurante de mariscos sobre la avenida costera, a una cuadra de la casa."},
+  "Russo Gastrobar":{t:"bar",addr:"Av. Sen. Rui Palmeira, 467 · Centro",info:"El punto de la noche en la vila."},
+  "Kedi Sorvetes Artesanais":{info:"Helados artesanales."},
+  "Mirante Alto do Cruzeiro":{info:"Mirador con vista a la costa y las piscinas. Gratis."},
+  "Piscinas Naturais Galés":{info:"Las piscinas naturales más famosas, a ≈6 km de la costa. Se llega en catamarán o lancha con marea baja."},
+  "Piscinas Naturais de Taocas":{info:"Piscinas naturales más tranquilas, frente al centro."},
+  "Piscinas Naturais da Barra Grande":{info:"Piscinas naturales de Barra Grande, se sale en lancha desde la playa."},
+  "Caminho de Moisés":{info:"Banco de arena que aparece con marea baja y deja caminar mar adentro."},
+  "Antunes":{info:"Una de las playas más lindas: agua calma, barracas y jangadas."},
+  "Praia de São Bento":{info:"Playa tranquila de pescadores al sur del centro."}
+};
+let P=[],map=null,markers={},selected="casa",active=null,mapReady=false,labelLayer=null;
+const km=ll=>{const R=6371,r=Math.PI/180,dl=(ll[0]-HOUSE[0])*r,dn=(ll[1]-HOUSE[1])*r;const a=Math.sin(dl/2)**2+Math.cos(ll[0]*r)*Math.cos(HOUSE[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(a));};
+const dist=d=>d<1?Math.round(d*1000/10)*10+" m":fmt(d,1)+" km";
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+async function initMap(){
+  if(map||typeof L==="undefined")return;
+  let data;
+  try{data=JSON.parse(LS("mapdata-v1")||"null");}catch(e){data=null;}
+  if(!data){
+    try{const txt=await (await fetch("map-data.json")).text();data=JSON.parse(txt);LS("mapdata-v1",txt);}
+    catch(e){$("#detail").innerHTML='<p class="note">No se pudo cargar el mapa. Abrilo una vez con internet y queda guardado en el celular.</p>';return;}
+  }
+  const coastLng=lat=>{const c=data.coast[0];let best=null,bd=1;for(const p of c){const d=Math.abs(p[0]-lat);if(d<bd){bd=d;best=p;}}return best?best[1]-0.0004:-35.22;};
+  // armar lista de puntos
+  const seen=new Set();
+  CUR.forEach((c,i)=>{const p={...c,id:c.id||"c"+i};
+    if(c.coast)p.ll=[c.coast,coastLng(c.coast)];
+    if(c.near){const o=data.pois.find(x=>x.n===c.near);p.ll=o?[o.lat+0.0006,o.lng+0.0012]:[-9.062,-35.245];}
+    P.push(p);seen.add(c.n.toLowerCase());});
+  data.pois.forEach((o,i)=>{if(seen.has(o.n.toLowerCase()))return;const x=INFO[o.n]||{};
+    P.push({id:"o"+i,t:x.t||o.t,n:o.n,addr:x.addr||o.addr||"",info:x.info||(o.cu?"Cocina: "+o.cu.replace(/;/g,", "):""),web:o.web,ll:[o.lat,o.lng]});});
+
+  map=L.map("map",{zoomControl:false,preferCanvas:true,minZoom:12,maxZoom:19,attributionControl:true,maxBounds:[[-9.16,-35.36],[-8.86,-35.08]]});
+  L.control.zoom({position:"topright"}).addTo(map);
+  L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
+  map.attributionControl.setPrefix(false).addAttribution('Calles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+  const R=L.canvas({padding:.5});
+  // mar
+  const c=data.coast[0];
+  const sea=c.concat([[c[c.length-1][0]+0.05,-34.9],[c[0][0]-0.05,-34.9]]);
+  const seaL=L.polygon(sea,{renderer:R,stroke:false,fillOpacity:1,interactive:false}).addTo(map);
+  // calles: borde + relleno
+  const W={p:[7,5],s:[6,4],t:[6,4],r:[4.5,3],v:[3,2],k:[2.5,1.5],f:[2,1.2]};
+  const order=["f","k","v","r","t","s","p"];
+  const cas=[],fil=[];
+  order.forEach(k=>data.streets.filter(s=>s[0]===k).forEach(s=>{
+    cas.push([k,L.polyline(s[2],{renderer:R,interactive:false,lineCap:"round",lineJoin:"round"})]);
+    fil.push([k,L.polyline(s[2],{renderer:R,interactive:false,lineCap:"round",lineJoin:"round",dashArray:(k==="k"||k==="f")?"4 4":null})]);}));
+  cas.forEach(x=>x[1].addTo(map));fil.forEach(x=>x[1].addTo(map));
+  function styleAll(){
+    const z=map.getZoom(),m=Math.max(.45,Math.pow(1.45,z-16));
+    document.getElementById("map").style.background=cssv("--m-land");
+    seaL.setStyle({fillColor:cssv("--m-water")});
+    const road=cssv("--m-road"),cs=cssv("--m-case"),mn=cssv("--m-main"),mc=cssv("--m-main-case"),tr=cssv("--m-track");
+    cas.forEach(([k,l])=>l.setStyle({color:k==="p"?mc:cs,weight:(k==="k"||k==="f")?0:W[k][0]*m,opacity:1}));
+    fil.forEach(([k,l])=>l.setStyle({color:k==="p"?mn:(k==="k"||k==="f")?tr:road,weight:W[k][1]*m,opacity:1}));
+  }
+  // nombres de calles
+  const byName={};data.streets.forEach(s=>{if(!s[1]||s[0]==="f")return;const len=s[2].length;if(!byName[s[1]]||byName[s[1]].length<len)byName[s[1]]=s[2];});
+  labelLayer=L.layerGroup();
+  Object.entries(byName).forEach(([n,g])=>{const p=g[Math.floor(g.length/2)];labelLayer.addLayer(L.tooltip({permanent:true,direction:"center",className:"slbl",interactive:false}).setLatLng(p).setContent(esc(n.replace(/^‪/,"").replace(/^Avenida /,"Av. ").replace(/^Rua /,"R. "))));});
+  function labels(){if(map.getZoom()>=17){if(!map.hasLayer(labelLayer))labelLayer.addTo(map);}else if(map.hasLayer(labelLayer))map.removeLayer(labelLayer);}
+  map.on("zoomend",()=>{styleAll();labels();});
+  try{window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{styleAll();drawMarkers();});new MutationObserver(()=>{styleAll();drawMarkers();}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}
+  map.setView(HOUSE,16);styleAll();labels();
+  active=null;mapReady=true;
+  renderFilters();drawMarkers();select("casa",false);
+}
+function icon(p){const T=TYPES[p.t];return L.divIcon({className:"",iconSize:[34,42],iconAnchor:[17,36],html:'<div class="mk '+(p.t==="casa"?"casa ":"")+(p.approx?"approx ":"")+(p.id===selected?"sel":"")+'"><div class="b" style="background:'+T.col+'"></div><div class="i">'+T.ic+'</div></div>'});}
+function visible(p){return p.t==="casa"||!active||active===p.t||(active==="comida"&&TYPES[p.t].g==="c")||(active==="servicios"&&TYPES[p.t].g==="s");}
+function drawMarkers(){
+  if(!mapReady)return;
+  Object.values(markers).forEach(m=>map.removeLayer(m));markers={};
+  P.filter(visible).forEach(p=>{
+    const m=L.marker(p.ll,{icon:icon(p),keyboard:true,title:p.n,zIndexOffset:p.t==="casa"?1000:(p.id===selected?2000:0)}).addTo(map);
+    m.on("click",()=>select(p.id,false));
+    if(p.id===selected)m.bindTooltip(esc(p.n),{permanent:true,direction:"right",offset:[14,-18],className:"plbl"});
+    markers[p.id]=m;});
+  renderList();
+}
+function gmaps(p){return "https://www.google.com/maps/search/?api=1&query="+(p.id==="casa"?HOUSE.join(","):encodeURIComponent(p.n+" Maragogi AL"));}
+function route(p){return "https://www.google.com/maps/dir/?api=1&origin="+HOUSE.join(",")+"&destination="+p.ll.join(",")+"&travelmode="+(km(p.ll)>2?"driving":"walking");}
+function select(id,move){
+  selected=id;const p=P.find(x=>x.id===id);if(!p)return;const T=TYPES[p.t],d=km(p.ll);
+  $("#detail").innerHTML='<span class="chip soft">'+T.ic+' '+esc(T.n)+'</span>'+(p.approx?' <span class="chip warn">ubicación aproximada</span>':"")+'<h3 style="margin-top:.4rem">'+esc(p.n)+'</h3>'+
+    (p.addr?'<p class="note" style="margin:.2rem 0">'+esc(p.addr)+'</p>':"")+(p.info?'<p style="margin:.3rem 0">'+esc(p.info)+'</p>':"")+
+    (p.tel?'<p class="note">Teléfono: <span class="num" style="user-select:all">'+esc(p.tel)+'</span></p>':"")+
+    (p.t!=="casa"?'<p class="note">≈ '+dist(d)+' de la casa en línea recta</p>':"")+
+    '<div class="actions"><a class="btn solid" target="_blank" rel="noopener" href="'+gmaps(p)+'">Abrir en Google Maps</a>'+
+    (p.menu?'<a class="btn" target="_blank" rel="noopener" href="'+esc(p.menu)+'">📋 Ver carta</a>':"")+
+    (p.web?'<a class="btn" target="_blank" rel="noopener" href="'+esc(p.web)+'">Web / Instagram</a>':"")+
+    (p.t!=="casa"?'<a class="btn" target="_blank" rel="noopener" href="'+route(p)+'">Cómo llegar</a>':"")+'</div>'+
+    (TYPES[p.t].g==="c"&&!p.menu?'<p class="note" style="margin-top:.5rem">Sin carta digital encontrada: buscá “cardápio” en Google Maps.</p>':"");
+  drawMarkers();
+  if(move)map.setView(p.ll,Math.max(map.getZoom(),17));
+}
+function renderList(){
+  const q=($("#q").value||"").trim().toLowerCase();
+  const match=p=>!q||(p.n+" "+(p.addr||"")+" "+TYPES[p.t].n).toLowerCase().includes(q);
+  const list=P.filter(p=>visible(p)&&match(p)).sort((a,b)=>km(a.ll)-km(b.ll));
+  let h=list.map(p=>'<li><button data-id="'+p.id+'" aria-current="'+(p.id===selected)+'"><span class="ic">'+TYPES[p.t].ic+'</span><span>'+esc(p.n)+(p.menu?' <span class="chip soft">carta</span>':"")+'<small>'+(p.t==="casa"?"Punto de partida":esc(p.addr?p.addr+" · ":"")+dist(km(p.ll)))+'</small></span></button></li>').join("");
+  const extra=NOPIN.filter(p=>(!active||active==="pizza"||active==="comida")&&match(p));
+  if(extra.length)h+='<li class="note" style="padding:.4rem .2rem 0">Pizzerías sin ubicación exacta (abren Google Maps):</li>'+extra.map(p=>'<li><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+" Maragogi AL")+'"><span class="ic">🍕</span><span>'+esc(p.n)+'<small>'+esc(p.addr)+'</small></span></a></li>').join("");
+  $("#plist").innerHTML=h||'<li class="note">No hay lugares con ese nombre.</li>';
+  $("#plist").querySelectorAll("button").forEach(b=>b.onclick=()=>select(b.dataset.id,true));
+}
+$("#q").addEventListener("input",renderList);
+function renderFilters(){
+  const cnt=k=>P.filter(p=>p.t===k).length+(k==="pizza"?NOPIN.length:0);
+  const groups=[["comida","🍴 Toda la comida"],["servicios","🧰 Servicios"]];
+  const chips=[['','Todo']].concat(groups).concat(Object.entries(TYPES).filter(([k])=>k!=="casa"&&cnt(k)).map(([k,T])=>[k,T.ic+" "+T.n+'<small>'+cnt(k)+'</small>']));
+  $("#filters").innerHTML=chips.map(([k,l])=>'<button class="fchip" data-f="'+k+'" aria-pressed="'+((active||"")===k)+'">'+l+'</button>').join("");
+  $("#filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{active=b.dataset.f||null;renderFilters();drawMarkers();
+    const vis=P.filter(p=>visible(p)&&p.t!=="casa");if(active&&vis.length){map.fitBounds(L.latLngBounds(vis.map(p=>p.ll).concat([HOUSE])),{padding:[40,40],maxZoom:17});}});
+}
+const JUMPS={casa:[HOUSE,17],centro:[[-9.0125,-35.2205],16],norte:[[-8.988,-35.208],15],sur:[[-9.052,-35.243],15],todo:[[-9.01,-35.22],13]};
+document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{if(!map)return;const j=JUMPS[b.dataset.jump];map.setView(j[0],j[1]);});
+onShow.mapa=()=>{if(!map)initMap();else setTimeout(()=>map.invalidateSize(),50);};
+
+/* ===== TURISMO ===== */
+const card=t=>'<article class="act"><div class="top"><span class="ico" aria-hidden="true">'+t.ic+'</span><span class="price">'+esc(t.p)+(t.u?'<small>'+esc(t.u)+'</small>':"")+'</span></div><h3>'+esc(t.n)+'</h3><p>'+esc(t.d)+'</p><div class="meta">'+(t.dur?'<span class="chip soft">⏱ '+esc(t.dur)+'</span>':"")+(t.km?'<span class="chip soft">🚗 '+esc(t.km)+'</span>':"")+(t.tags||[]).map(g=>'<span class="chip soft">'+esc(g)+'</span>').join("")+'</div>'+(t.src?'<a class="src" href="'+t.src+'" target="_blank" rel="noopener">Ver fuente</a>':"")+'</article>';
+const TOURS=[
+  {ic:"⛵",n:"Catamarán a las Piscinas de Galés",p:"R$ 140",u:"por persona",dur:"≈ 3 h",d:"El paseo clásico: nadar con peces en las piscinas naturales a 6 km de la costa. Sale con marea baja.",tags:["Marea baja","Snorkel"],src:"https://www.civitatis.com/br/maceio/excursao-maragogi"},
+  {ic:"🚤",n:"Lancha o galé a las piscinas",p:"R$ 100–150",u:"por persona",dur:"1 h 30 – 2 h en el agua",d:"Más rápido y con menos gente que el catamarán. Se puede elegir Galés, Taocas o Barra Grande.",tags:["Marea baja","Grupos chicos"],src:"https://tripmundao.com/maragogi/guia-completo/"},
+  {ic:"🛶",n:"Jangada a las piscinas",p:"R$ 100",u:"por persona",dur:"≈ 2 h",d:"La embarcación tradicional de vela de los pescadores. Más tranquilo y local.",tags:["Marea baja","Tradicional"],src:"https://tripmundao.com/maragogi/guia-completo/"},
+  {ic:"🤿",n:"Buceo (batismo)",p:"R$ 150",u:"por persona",dur:"≈ 30 min bajo el agua",d:"Bautismo de buceo con instructor en las piscinas naturales. No hace falta experiencia.",tags:["Con instructor"],src:"https://www.civitatis.com/br/maceio/excursao-maragogi"},
+  {ic:"🚙",n:"Buggy por las playas",p:"R$ 340",u:"por buggy (hasta 4)",dur:"≈ 3–4 h",d:"Recorre Antunes, Burgalhau, Ponta de Mangue y Peroba con paradas para bañarse.",tags:["Ideal en familia"],src:"https://www.civitatis.com/br/maceio/excursao-maragogi"},
+  {ic:"🎶",n:"Catamarán con música",p:"R$ 80",u:"por persona",dur:"≈ 2 h",d:"Paseo con música a bordo, más fiesta que snorkel.",tags:["Diversión"],src:"https://www.civitatis.com/br/maceio/excursao-maragogi"},
+  {ic:"🏝️",n:"Praia de Antunes",p:"Gratis",d:"Agua calma y transparente al norte de Maragogi. Barracas, sillas y jangadas locales.",dur:"Día de playa",src:"https://mulhercasadaviaja.com/praia-de-antunes-em-maragogi-onde-ficar-e-outras-dicas-preciosas/"},
+  {ic:"🌅",n:"Mirante Alto do Cruzeiro",p:"Gratis",d:"Mirador sobre el pueblo con vista a la costa. Lindo al atardecer.",dur:"30 min"}
+];
+$("#tourcards").innerHTML=TOURS.map(card).join("");
+
+/* ===== CERCANÍAS ===== */
+const NEAR=[
+  {ic:"🏖️",n:"Praia dos Carneiros (Tamandaré, PE)",p:"R$ 80–120",u:"por persona + R$ 50 day use",km:"≈ 55 km al norte",dur:"Día completo (≈ 8 h)",d:"Una de las playas más lindas de Brasil: la iglesita frente al mar, baño de arcilla y piscinas naturales. Se va en excursión desde Maragogi; el day use del club de playa se paga aparte.",tags:["Imperdible"],src:"https://luckreceptivo.com.br/passeio/maragogi/praia-dos-carneiros"},
+  {ic:"🚁",n:"Vuelo en helicóptero sobre las piscinas",p:"desde R$ 399",u:"por persona · 7 min",km:"Sale de Burgalhau",dur:"7 a 25 min",d:"Vuelo panorámico sobre Galés y la costa. 12 min compartido ≈ R$ 550 por persona. Vuelos privados desde R$ 2.300, con rutas hasta Carneiros o São Miguel dos Milagres.",tags:["Adrenalina","Reservar antes"],src:"https://embarqueoficial.com.br/passeio-helicoptero-maragogi-voo-helicoptero-panoramico-taxi-aereo-aeronave/"},
+  {ic:"🌊",n:"Parque acuático de resort (day use)",p:"Consultar",u:"precio por día",km:"En Maragogi",dur:"Día completo",d:"Resorts como Grand Oca Maragogi y Praia Dourada tienen parque acuático con toboganes. Algunos venden pase de día (day use): preguntá por teléfono o en recepción. Grand Oca: +55 82 3296-3200.",tags:["Para chicos"],src:"https://waterparkhotels.org/pt/maragogi/"},
+  {ic:"🐋",n:"Manatíes y Rota Ecológica",p:"Consultar",km:"≈ 40 km al sur",dur:"Medio día",d:"Paseo en jangada por el río Tatuamunha (Porto de Pedras) para ver manatíes en el santuario. Se combina con las playas de São Miguel dos Milagres.",tags:["Naturaleza"],src:"https://guia.melhoresdestinos.com.br/associacao-peixe-boi.html"},
+  {ic:"🐔",n:"Porto de Galinhas (PE)",p:"Consultar",km:"≈ 100 km · 1 h 30 en auto",dur:"Día completo",d:"El pueblo de playa más famoso de Pernambuco: piscinas naturales en jangada, peces de colores, calles con tiendas y bares.",tags:["Pueblo con movimiento"],src:"https://www.viajenaviagem.com/como-combinar-porto-de-galinhas-e-maragogi-na-mesma-viagem/"},
+  {ic:"🏙️",n:"Maceió",p:"Consultar",km:"≈ 130 km · 2 h 30 en auto",dur:"Día completo",d:"La capital de Alagoas: playa de Pajuçara y sus piscinas, la feria de artesanías y la costanera con bares.",tags:["Ciudad"],src:"https://www.viajenaviagem.com/como-combinar-porto-de-galinhas-e-maragogi-na-mesma-viagem/"}
+];
+$("#nearcards").innerHTML=NEAR.map(card).join("");
+
+/* ===== PLAYA ===== */
+const BEACH=[
+  ["🌊 Jet ski","R$ 300","30 min, hasta 2 personas. Operadores locales en la playa."],
+  ["🍌 Banana boat","R$ 40–80","Por persona, 10 a 15 min. Suele venir en paquetes con jet ski y cuatriciclo, a veces con precio inflado: negociá."],
+  ["⛱️ Sombrilla + 2 reposeras","Gratis con consumo","En restaurantes pé na areia te descuentan del consumo mínimo."],
+  ["🛶 Kayak / stand up","Consultar","En hoteles suele ser gratis para huéspedes. En la playa, preguntá en las barracas."],
+  ["🥥 Agua de coco","R$ 7–10","Estimación propia, sin fuente: confirmá en la playa."],
+  ["🚤 Jangada local (playa de Antunes)","R$ 100","Por persona, salida a las piscinas desde la misma playa."]
+];
+$("#beachbody").innerHTML=BEACH.map(r=>'<tr><td><strong>'+esc(r[0])+'</strong></td><td class="num">'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join("");
+
+/* ===== PESCA ===== */
+const FISH=[
+  {ic:"🛶",n:"Pescador local en jangada",p:"A negociar",d:"La forma más común: arreglar directamente con un pescador en la orla del centro o en Barra Grande. Acordá horas, carnada, equipo y precio total antes de salir.",tags:["Lo más accesible","Temprano a la mañana"]},
+  {ic:"⚓",n:"Colônia de Pescadores de Maragogi",p:"Consultar",d:"La colonia de pescadores de la ciudad puede recomendar a alguien con barco a motor para salir a mar abierto.",tags:["Barco a motor"],src:"https://www.tripadvisor.com.br/ShowTopic-g644400-i12608-k10637685-Pescaria-Maragogi_State_of_Alagoas.html"},
+  {ic:"🏠",n:"Por medio del dueño de la casa",p:"Consultar",d:"El anfitrión suele conocer barqueros de confianza. Escribile antes del viaje para reservar una salida.",tags:["Más seguro"]},
+  {ic:"📈",n:"Mejores días para pescar",p:"Pronóstico",d:"Tabla de actividad de peces, mareas y fases de la luna para Maragogi.",tags:["Planificar"],src:"https://tabuademares.com/br/alagoas/maragogi/previsao/pescaria"}
+];
+$("#fishcards").innerHTML=FISH.map(card).join("");
+
+show(location.hash.slice(1));
+
+/* app instalable y sin internet */
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+(function(){
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(standalone)return;
+  const box=$("#install"),btn=$("#ibtn"),tip=$("#itip");let ev=null;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(ios){box.hidden=false;btn.hidden=true;tip.textContent="📲 Para instalarla: tocá Compartir y después “Agregar a pantalla de inicio”.";}
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;box.hidden=false;btn.hidden=false;});
+  btn.addEventListener("click",async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice;}catch(e){}ev=null;box.hidden=true;});
+  window.addEventListener("appinstalled",()=>{box.hidden=true;});
+})();
+})();
+</script>
+</body>
+</html>
