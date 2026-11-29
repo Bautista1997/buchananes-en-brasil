@@ -465,6 +465,7 @@ const TYPES={
   bar:{ic:"🍹",n:"Bares",col:"#9b74d1",g:"c"},
   super:{ic:"🛒",n:"Súper",col:"#4f9d69",g:"s"},
   farmacia:{ic:"💊",n:"Farmacias",col:"#3a9f9a",g:"s"},
+  cambio:{ic:"💱",n:"Casas de cambio",col:"#1f8a5b",g:"s"},
   plata:{ic:"🏧",n:"Cajeros y bancos",col:"#5d7fb8",g:"s"},
   nafta:{ic:"⛽",n:"Estaciones",col:"#7b8794",g:"s"},
   salud:{ic:"🏥",n:"Salud",col:"#d9534f",g:"s"},
@@ -485,16 +486,21 @@ const CUR=[
   {t:"pizza",n:"Dona Maragô",addr:"R. de Dentro, 22 · Barra Grande",info:"Bistró de pizzas y crepes. 4,7★ (≈3.000 reseñas). Lun a dom, 17 a 22 h.",menu:"https://cardapio.menu/restaurants/maragogi/dona-marago",near:"Barra Grande",approx:1},
   {t:"playa",n:"Taocas",addr:"Orla de Maragogi",info:"Pé na areia con mariscos, pescado y carnes. 3,7★ (≈6.500 reseñas).",menu:"https://cardapio.menu/restaurants/maragogi/taocas-maragogi",coast:-9.0195,approx:1},
   {t:"playa",n:"Restaurante Burgalhau",addr:"Praia de Burgalhau",info:"Mariscos con barracas en la arena. Reseñas mixtas en comida y demora.",coast:-9.0015,approx:1},
+  {t:"cambio",n:"Câmbio Boa Viagem",addr:"Av. Sen. Rui Palmeira, 765 · Centro",info:"Casa de cambio del centro. Tel. (81) 99115-9125. Llamá antes para confirmar horario y si toman dólares o pesos argentinos.",ll:[-9.01633,-35.22281],approx:1},
+  {t:"plata",n:"Banco Bradesco",addr:"Praça Batista Acioly, 50 · Centro",info:"Banco con cajero automático. Tel. (82) 3296-2348.",ll:[-9.01275,-35.22155],approx:1},
   {t:"paseo",n:"Ponta de Mangue",addr:"Norte, camino a Peroba",info:"Playa tranquila, parada del paseo en buggy.",coast:-8.943,approx:1}
 ];
-// pizzerías sin dirección ubicable en el mapa
+// lugares sin dirección ubicable en el mapa (se abren en Google Maps)
 const NOPIN=[
   {t:"pizza",n:"Pizzaria Forno a Lenha",addr:"Rua Francisco Holanda, 02"},
   {t:"pizza",n:"Pizzaria de Boa",addr:"Rua Melchíades Lindoso, 88 · Centro · (82) 98829-3310"},
-  {t:"pizza",n:"Pizzaria Maragogi",addr:"Av. Fernando Paes de Oliveira · Centro"}
+  {t:"pizza",n:"Pizzaria Maragogi",addr:"Av. Fernando Paes de Oliveira · Centro"},
+  {t:"cambio",n:"Salinas do Maragogi Resort (cambio)",addr:"AL-101 Norte, km 124 · Tel. +55 82 3142-0702"},
+  {t:"plata",n:"Caixa Econômica Federal",addr:"Rua Dr. Francisco Holanda Cavalcante · Centro · (82) 3216-7400"}
 ];
 const INFO={ // datos extra para lugares de OpenStreetMap
   "Delícias do Mar":{t:"mariscos",addr:"Av. Sen. Rui Palmeira, 1586 · Centro",info:"Restaurante de mariscos sobre la avenida costera, a una cuadra de la casa."},
+  "Banco do Brasil":{addr:"Praça Batista Acioly, 74 · Centro",info:"Banco con cajero automático. Para cambiar dinero, consultá en la agencia: no todas las sucursales hacen cambio."},
   "Russo Gastrobar":{t:"bar",addr:"Av. Sen. Rui Palmeira, 467 · Centro",info:"El punto de la noche en la vila."},
   "Kedi Sorvetes Artesanais":{info:"Helados artesanales."},
   "Mirante Alto do Cruzeiro":{info:"Mirador con vista a la costa y las piscinas. Gratis."},
@@ -588,6 +594,7 @@ function select(id,move){
     (p.menu?'<a class="btn" target="_blank" rel="noopener" href="'+esc(p.menu)+'">📋 Ver carta</a>':"")+
     (p.web?'<a class="btn" target="_blank" rel="noopener" href="'+esc(p.web)+'">Web / Instagram</a>':"")+
     (p.t!=="casa"?'<a class="btn" target="_blank" rel="noopener" href="'+route(p)+'">Cómo llegar</a>':"")+'</div>'+
+    (p.t==="cambio"||p.t==="plata"?'<p class="note" style="margin-top:.5rem">En Brasil casi no cambian pesos argentinos: llevá dólares o pagá con PIX o tarjeta.</p>':"")+
     (TYPES[p.t].g==="c"&&!p.menu?'<p class="note" style="margin-top:.5rem">Sin carta digital encontrada: buscá “cardápio” en Google Maps.</p>':"");
   drawMarkers();
   if(move)map.setView(p.ll,Math.max(map.getZoom(),17));
@@ -597,14 +604,14 @@ function renderList(){
   const match=p=>!q||(p.n+" "+(p.addr||"")+" "+TYPES[p.t].n).toLowerCase().includes(q);
   const list=P.filter(p=>visible(p)&&match(p)).sort((a,b)=>km(a.ll)-km(b.ll));
   let h=list.map(p=>'<li><button data-id="'+p.id+'" aria-current="'+(p.id===selected)+'"><span class="ic">'+TYPES[p.t].ic+'</span><span>'+esc(p.n)+(p.menu?' <span class="chip soft">carta</span>':"")+'<small>'+(p.t==="casa"?"Punto de partida":esc(p.addr?p.addr+" · ":"")+dist(km(p.ll)))+'</small></span></button></li>').join("");
-  const extra=NOPIN.filter(p=>(!active||active==="pizza"||active==="comida")&&match(p));
-  if(extra.length)h+='<li class="note" style="padding:.4rem .2rem 0">Pizzerías sin ubicación exacta (abren Google Maps):</li>'+extra.map(p=>'<li><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+" Maragogi AL")+'"><span class="ic">🍕</span><span>'+esc(p.n)+'<small>'+esc(p.addr)+'</small></span></a></li>').join("");
+  const extra=NOPIN.filter(p=>visible(p)&&match(p));
+  if(extra.length)h+='<li class="note" style="padding:.4rem .2rem 0">Sin ubicación exacta en el mapa (abren Google Maps):</li>'+extra.map(p=>'<li><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n.replace(/ \(.*\)$/,"")+" Maragogi AL")+'"><span class="ic">'+TYPES[p.t].ic+'</span><span>'+esc(p.n)+'<small>'+esc(p.addr)+'</small></span></a></li>').join("");
   $("#plist").innerHTML=h||'<li class="note">No hay lugares con ese nombre.</li>';
   $("#plist").querySelectorAll("button").forEach(b=>b.onclick=()=>select(b.dataset.id,true));
 }
 $("#q").addEventListener("input",renderList);
 function renderFilters(){
-  const cnt=k=>P.filter(p=>p.t===k).length+(k==="pizza"?NOPIN.length:0);
+  const cnt=k=>P.filter(p=>p.t===k).length+NOPIN.filter(p=>p.t===k).length;
   const groups=[["comida","🍴 Toda la comida"],["servicios","🧰 Servicios"]];
   const chips=[['','Todo']].concat(groups).concat(Object.entries(TYPES).filter(([k])=>k!=="casa"&&cnt(k)).map(([k,T])=>[k,T.ic+" "+T.n+'<small>'+cnt(k)+'</small>']));
   $("#filters").innerHTML=chips.map(([k,l])=>'<button class="fchip" data-f="'+k+'" aria-pressed="'+((active||"")===k)+'">'+l+'</button>').join("");
