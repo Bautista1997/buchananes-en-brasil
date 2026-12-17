@@ -1,68 +1,68 @@
 {
-  "actualizado_en": "2026-12-17T02:20:14-03:00",
+  "actualizado_en": "2026-12-17T14:50:14-03:00",
   "fuente": "comparapix.ar",
   "cotizaciones": [
     {
       "app": "Cocos",
-      "ars_por_brl": 303.67,
+      "ars_por_brl": 305.74,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:02-03:00",
+      "actualizado_en": "2026-12-17T14:50:01-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Ripio",
-      "ars_por_brl": 307.65,
+      "ars_por_brl": 310.46,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:03-03:00",
+      "actualizado_en": "2026-12-17T14:50:02-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Personal Pay",
-      "ars_por_brl": 309.97,
+      "ars_por_brl": 312.79,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:07-03:00",
+      "actualizado_en": "2026-12-17T14:50:14-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Belo",
-      "ars_por_brl": 313.64,
+      "ars_por_brl": 315.86,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:14-03:00",
+      "actualizado_en": "2026-12-17T14:50:01-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "AstroPay",
-      "ars_por_brl": 308.21,
+      "ars_por_brl": 306.41,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:03-03:00",
+      "actualizado_en": "2026-12-17T14:50:01-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Lemon",
-      "ars_por_brl": 315.06,
+      "ars_por_brl": 318.34,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:03-03:00",
+      "actualizado_en": "2026-12-17T14:50:01-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Mercado Pago",
       "ars_por_brl": 310.11,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:03-03:00",
+      "actualizado_en": "2026-12-17T14:50:01-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Prex",
-      "ars_por_brl": 310.99,
+      "ars_por_brl": 313.24,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:01-03:00",
+      "actualizado_en": "2026-12-17T14:50:01-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Ualá",
       "ars_por_brl": null,
       "actualizado": "2026-12-17",
-      "actualizado_en": "2026-12-17T02:20:14-03:00",
+      "actualizado_en": "2026-12-17T14:50:14-03:00",
       "fuente": "",
       "nota": "Sin cotización publicada: mirala en la app"
     }
