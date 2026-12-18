@@ -1,68 +1,68 @@
 {
-  "actualizado_en": "2026-12-18T01:40:15-03:00",
+  "actualizado_en": "2026-12-18T14:30:05-03:00",
   "fuente": "comparapix.ar",
   "cotizaciones": [
     {
       "app": "Cocos",
-      "ars_por_brl": 308.1,
+      "ars_por_brl": 308.59,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:01-03:00",
+      "actualizado_en": "2026-12-18T14:30:03-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Ripio",
-      "ars_por_brl": 311.85,
+      "ars_por_brl": 313.87,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:02-03:00",
+      "actualizado_en": "2026-12-18T14:30:05-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Personal Pay",
-      "ars_por_brl": 314.2,
+      "ars_por_brl": 316.23,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:15-03:00",
+      "actualizado_en": "2026-12-18T14:30:04-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Belo",
-      "ars_por_brl": 317.54,
+      "ars_por_brl": 319.37,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:01-03:00",
+      "actualizado_en": "2026-12-18T14:30:03-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "AstroPay",
-      "ars_por_brl": 311.53,
+      "ars_por_brl": 312.78,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:03-03:00",
+      "actualizado_en": "2026-12-18T14:30:03-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Lemon",
-      "ars_por_brl": 319.03,
+      "ars_por_brl": 320.61,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:03-03:00",
+      "actualizado_en": "2026-12-18T14:30:03-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Mercado Pago",
       "ars_por_brl": 310.72,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:01-03:00",
+      "actualizado_en": "2026-12-18T14:30:03-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Prex",
       "ars_por_brl": 313.24,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:01-03:00",
+      "actualizado_en": "2026-12-18T14:30:03-03:00",
       "fuente": "comparapix.ar"
     },
     {
       "app": "Ualá",
       "ars_por_brl": null,
       "actualizado": "2026-12-18",
-      "actualizado_en": "2026-12-18T01:40:15-03:00",
+      "actualizado_en": "2026-12-18T14:30:05-03:00",
       "fuente": "",
       "nota": "Sin cotización publicada: mirala en la app"
     }
